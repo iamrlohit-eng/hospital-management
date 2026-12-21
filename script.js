@@ -47,6 +47,7 @@ document.querySelectorAll(".faq-item button").forEach((button) => {
 
 // Patient workspace
 let patients = [];
+let doctors = [];
 let selectedPatientId = null;
 const api = "http://localhost:8080";
 const wardCharges = {
@@ -65,7 +66,9 @@ function escapeHtml(value) {
 }
 
 const patientForm = document.querySelector("#patientForm");
+const doctorForm = document.querySelector("#doctorForm");
 const patientList = document.querySelector("#patientList");
+const doctorList = document.querySelector("#doctorList");
 const billOutput = document.querySelector("#billOutput");
 const billStatus = document.querySelector("#billStatus");
 const calculateButton = document.querySelector("#calculateBill");
@@ -133,6 +136,48 @@ patientForm.addEventListener("submit", async (event) => {
   }
 });
 
+doctorForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const nameInput = document.querySelector("#doctorName");
+  const ageInput = document.querySelector("#doctorAge");
+  const specializationInput = document.querySelector("#doctorSpecialization");
+  const feeInput = document.querySelector("#doctorFee");
+  const name = nameInput.value.trim();
+  const age = Number(ageInput.value);
+  const specialization = specializationInput.value.trim();
+  const fee = Number(feeInput.value);
+  let valid = true;
+
+  [
+    [nameInput, name.length >= 2, "Enter at least 2 characters."],
+    [ageInput, ageInput.value !== "" && age >= 0 && age <= 120, "Enter an age from 0 to 120."],
+    [specializationInput, specialization.length > 0, "Enter a specialization."],
+    [feeInput, feeInput.value !== "" && Number.isFinite(fee) && fee >= 0, "Enter a valid non-negative fee."]
+  ].forEach(([input, isValid, message]) => {
+    setFieldError(input, isValid ? "" : message);
+    if (!isValid) valid = false;
+  });
+
+  if (!valid) return;
+
+  try {
+    const response = await fetch(api + "/api/doctors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, age, specialization, fee })
+    });
+    const doctor = await response.json();
+    if (!response.ok) throw new Error(doctor.error || "Could not add doctor.");
+
+    doctorForm.reset();
+    await loadDoctors();
+    showToast("Doctor added", doctor.name + " is available for assignment.");
+  } catch (error) {
+    showToast("Doctor registration failed", error.message);
+  }
+});
+
 function renderPatients() {
   if (patients.length === 0) {
     patientList.innerHTML = '<div class="empty-state"><span class="empty-icon">+</span><p>No patients added yet</p></div>';
@@ -161,6 +206,21 @@ function renderPatients() {
   });
 }
 
+function renderDoctors() {
+  if (doctors.length === 0) {
+    doctorList.innerHTML = '<p class="muted-copy">No doctors registered.</p>';
+    return;
+  }
+
+  doctorList.innerHTML = doctors.map((doctor) => `
+    <div class="doctor-row">
+      <strong>${escapeHtml(doctor.name)}</strong>
+      <small>${escapeHtml(doctor.specialization)} · INR ${Number(doctor.fee).toLocaleString()}</small>
+      <span>${doctor.available ? "Available" : "Assigned"}</span>
+    </div>
+  `).join("");
+}
+
 async function loadPatients() {
   try {
     const response = await fetch(api + "/api/patients");
@@ -169,6 +229,17 @@ async function loadPatients() {
     renderPatients();
   } catch (error) {
     showToast("Java server offline", "Start the Java server on port 8080.");
+  }
+}
+
+async function loadDoctors() {
+  try {
+    const response = await fetch(api + "/api/doctors");
+    if (!response.ok) throw new Error("Could not load doctor records.");
+    doctors = await response.json();
+    renderDoctors();
+  } catch (error) {
+    showToast("Doctor list unavailable", error.message);
   }
 }
 
@@ -188,6 +259,7 @@ async function assignDoctor(patient, button) {
     if (!response.ok) throw new Error(updated.error || "Could not assign doctor.");
 
     await loadPatients();
+    await loadDoctors();
     button.textContent = "Assigned";
     selectedPatientId = updated.id;
     renderBill(updated);
@@ -248,6 +320,7 @@ document.querySelector("#clearRecords").addEventListener("click", async () => {
     const response = await fetch(api + "/api/reset", { method: "POST" });
     if (!response.ok) throw new Error("Could not reset workspace.");
     patients = [];
+    await loadDoctors();
     selectedPatientId = null;
     renderPatients();
     billStatus.textContent = "Waiting";
@@ -392,3 +465,4 @@ function showToast(title, message) {
 }
 
 loadPatients();
+loadDoctors();

@@ -10,21 +10,19 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class HospitalWebServer {
     private static final int PORT = 8080;
     private static final int MAX_RECORDS = 100;
-    private static final List<Patient> patients = new ArrayList<>();
-    private static final List<Doctor> doctors = new ArrayList<>();
-    private static final Path webFolder = Path.of("").toAbsolutePath();
+    private static final HospitalRecord<Patient> patients = new HospitalRecord<>(MAX_RECORDS);
+    private static final HospitalRecord<Doctor> doctors = new HospitalRecord<>(MAX_RECORDS);
+    private static final Path webFolder = findWebFolder();
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args)
+            throws IOException, HospitalCapacityFullException {
         resetDoctors();
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", PORT), 0);
         server.createContext("/", HospitalWebServer::handleRequest);
         server.setExecutor(null);
         server.start();
@@ -54,9 +52,41 @@ public class HospitalWebServer {
         }
     }
 
-    private static void handleApi(HttpExchange exchange, String method, String path) throws IOException {
+    private static void handleApi(HttpExchange exchange, String method, String path)
+            throws IOException, HospitalCapacityFullException {
         if (path.equals("/api/patients") && "GET".equals(method)) {
             sendJson(exchange, 200, patientsJson());
+            return;
+        }
+
+        if (path.equals("/api/doctors") && "GET".equals(method)) {
+            sendJson(exchange, 200, doctorsJson());
+            return;
+        }
+
+        if (path.equals("/api/doctors") && "POST".equals(method)) {
+            String body = readBody(exchange);
+            String name = getJsonString(body, "name");
+            int age = getJsonInt(body, "age");
+            String specialization = getJsonString(body, "specialization");
+            double fee = getJsonDouble(body, "fee");
+
+            if (name.isBlank() || age < 0 || age > 120
+                    || specialization.isBlank()
+                    || Double.isNaN(fee) || Double.isInfinite(fee) || fee < 0) {
+                sendJson(exchange, 400, "{\"error\":\"Invalid doctor details\"}");
+                return;
+            }
+            if (doctors.size() >= MAX_RECORDS) {
+                sendJson(exchange, 400, "{\"error\":\"Doctor capacity is full\"}");
+                return;
+            }
+
+            Doctor doctor = new Doctor(
+                    doctors.size() + 1, name, age, specialization, fee
+            );
+            doctors.add(doctor);
+            sendJson(exchange, 201, doctorJson(doctor));
             return;
         }
 
@@ -66,10 +96,13 @@ public class HospitalWebServer {
             int age = getJsonInt(body, "age");
             int days = getJsonInt(body, "days");
             String wardText = getJsonString(body, "ward").trim().toUpperCase();
-            Ward ward = Ward.GENERAL;
-            if ("PRIVATE".equals(wardText)) ward = Ward.PRIVATE;
-            if ("ICU".equals(wardText)) ward = Ward.ICU;
-            if ("EMERGENCY".equals(wardText)) ward = Ward.EMERGENCY;
+            Ward ward;
+            try {
+                ward = Ward.valueOf(wardText);
+            } catch (IllegalArgumentException exception) {
+                sendJson(exchange, 400, "{\"error\":\"Invalid ward\"}");
+                return;
+            }
 
             if (name.isBlank() || age < 0 || age > 120 || days < 1 || days > 3650) {
                 sendJson(exchange, 400, "{\"error\":\"Invalid patient details\","
@@ -91,6 +124,7 @@ public class HospitalWebServer {
 
         if (path.equals("/api/reset") && "POST".equals(method)) {
             patients.clear();
+            doctors.clear();
             resetDoctors();
             sendJson(exchange, 200, "{\"ok\":true}");
             return;
@@ -109,7 +143,8 @@ public class HospitalWebServer {
             }
 
             Doctor availableDoctor = null;
-            for (Doctor doctor : doctors) {
+            for (int i = 0; i < doctors.size(); i++) {
+                Doctor doctor = doctors.get(i);
                 if (doctor.isAvailable()) {
                     availableDoctor = doctor;
                     break;
@@ -172,15 +207,29 @@ public class HospitalWebServer {
         }
     }
 
+    private static Path findWebFolder() {
+        for (Path folder = Path.of("").toAbsolutePath(); folder != null; folder = folder.getParent()) {
+            if (Files.isRegularFile(folder.resolve("index.html"))) {
+                return folder;
+            }
+        }
+        return Path.of("").toAbsolutePath();
+    }
+
     private static void resetDoctors() {
         doctors.clear();
-        doctors.add(new Doctor(1, "Asha Mehta", 38, "General", 800));
-        doctors.add(new Doctor(2, "Rohan Shah", 45, "Cardiology", 1500));
-        doctors.add(new Doctor(3, "Maya Rao", 41, "Emergency", 1200));
+        try {
+            doctors.add(new Doctor(1, "Asha Mehta", 38, "General", 800));
+            doctors.add(new Doctor(2, "Rohan Shah", 45, "Cardiology", 1500));
+            doctors.add(new Doctor(3, "Maya Rao", 41, "Emergency", 1200));
+        } catch (HospitalCapacityFullException exception) {
+            throw new IllegalStateException("Unable to add default doctors.", exception);
+        }
     }
 
     private static Patient findPatient(int id) {
-        for (Patient patient : patients) {
+        for (int i = 0; i < patients.size(); i++) {
+            Patient patient = patients.get(i);
             if (patient.getId() == id) return patient;
         }
         return null;
@@ -198,6 +247,26 @@ public class HospitalWebServer {
             json.append(patientJson(patients.get(i)));
         }
         return json.append("]").toString();
+    }
+
+    private static String doctorsJson() {
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < doctors.size(); i++) {
+            if (i > 0) json.append(",");
+            json.append(doctorJson(doctors.get(i)));
+        }
+        return json.append("]").toString();
+    }
+
+    private static String doctorJson(Doctor doctor) {
+        return "{"
+                + "\"id\":" + doctor.getId()
+                + ",\"name\":\"" + escapeJson(doctor.getName()) + "\""
+                + ",\"age\":" + doctor.getAge()
+                + ",\"specialization\":\"" + escapeJson(doctor.getSpecialization()) + "\""
+                + ",\"fee\":" + formatMoney(doctor.getConsultationFee())
+                + ",\"available\":" + doctor.isAvailable()
+                + "}";
     }
 
     private static String patientJson(Patient patient) {
@@ -267,6 +336,19 @@ public class HospitalWebServer {
         }
     }
 
+    private static double getJsonDouble(String json, String key) {
+        try {
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("\"" + java.util.regex.Pattern.quote(key)
+                            + "\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)")
+                    .matcher(json);
+            if (matcher.find()) return Double.parseDouble(matcher.group(1));
+        } catch (NumberFormatException exception) {
+            return Double.NaN;
+        }
+        return Double.NaN;
+    }
+
     private static String escapeJson(String value) {
         if (value == null) return "";
         return value.replace("\\", "\\\\")
@@ -278,6 +360,9 @@ public class HospitalWebServer {
     private static void addHeaders(HttpExchange exchange) {
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
         exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type");
     }
 
     private static void sendJson(HttpExchange exchange, int status, String json) throws IOException {

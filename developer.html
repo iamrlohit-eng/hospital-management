@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elias — Author Hero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono&family=Inter:wght@900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --ink: #141312;
+      --muted: #5c5751;
+      --accent: #b84a39;
+      --rule: rgba(20, 19, 18, 0.16);
+      --font-display: "Inter", system-ui, sans-serif;
+      --font-sans: "Figtree", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .elias-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* Header / Nav */
+    .elias-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 14px;
+    }
+
+    .elias-brand {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      justify-self: start;
+    }
+
+    .elias-nav-center {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .elias-nav-link {
+      position: relative;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .elias-nav-link:hover,
+    .elias-nav-link[aria-current="page"] {
+      color: var(--ink);
+    }
+
+    .elias-nav-link[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1.5px;
+      background: var(--accent);
+    }
+
+    .elias-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      justify-self: end;
+    }
+
+    .elias-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 4px 8px;
+      border: 1px solid var(--rule);
+    }
+
+    .elias-cta {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      background: var(--ink);
+      color: var(--bg);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .elias-cta:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .elias-hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .elias-roles {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 18px;
+      min-height: 18px;
+    }
+
+    .elias-name {
+      font-family: var(--font-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      font-size: clamp(3.5rem, 12vw, 9.5rem);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.12em;
+    }
+
+    .elias-name span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .elias-name.is-ready span {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .elias-name span:nth-child(2) {
+      transition-delay: 0.09s;
+      color: var(--accent);
+    }
+
+    /* Intro Grid */
+    .elias-intro {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 40px;
+      padding: 40px 0 0;
+      align-items: start;
+    }
+
+    .elias-headline {
+      font-size: clamp(1.5rem, 3vw, 2.35rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .elias-headline span {
+      display: block;
+    }
+
+    .elias-description {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 44ch;
+    }
+
+    /* Sections */
+    .elias-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .elias-section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .elias-section h2 {
+      font-size: 28px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .elias-section p {
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    @media (max-width: 768px) {
+      .elias-nav {
+        grid-template-columns: 1fr auto;
+      }
+      .elias-nav-center {
+        grid-column: 1 / -1;
+        order: 3;
+        overflow-x: auto;
+        padding-top: 8px;
+      }
+      .elias-intro {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="elias-shell" id="top" data-slot="elias">
+    <header class="elias-nav">
+      <a class="elias-brand" href="#top" id="brand-name">Elias</a>
+
+      <nav class="elias-nav-center" aria-label="Primary" id="nav-links"></nav>
+
+      <div class="elias-nav-right">
+        <span class="elias-status" id="nav-status">Dispatch · Open</span>
+        <a class="elias-cta" href="#contact" id="nav-cta">Contact</a>
+      </div>
+    </header>
+
+    <section class="elias-hero">
+      <p class="elias-roles" id="hero-roles"></p>
+      <h1 class="elias-name" id="hero-name">
+        <span id="name-first">Elias</span>
+        <span id="name-last">Monroe</span>
+      </h1>
+
+      <div class="elias-intro">
+        <p class="elias-headline" id="hero-headline"></p>
+        <p class="elias-description" id="hero-description"></p>
+      </div>
+    </section>
+
+    <section class="elias-section" id="books">
+      <p class="elias-section-label">Selected Works</p>
+      <h2>Books &amp; Chapbooks</h2>
+      <p>Long-form essays and quiet field notes collected across six years of print editions.</p>
+    </section>
+
+    <section class="elias-section" id="contact">
+      <p class="elias-section-label">Correspondence</p>
+      <h2>Get in Touch</h2>
+      <p>For rights inquiries, readings, or dispatch notes, write to studio@eliasmonroe.example.</p>
+    </section>
+  </main>
+
+  <script>
+    const eliasConfig = {
+      brand: { name: "Elias", href: "#top" },
+      name: { first: "Elias", last: "Monroe" },
+      intro: {
+        roles: ["Author", "Essayist"],
+        headline: ["Writing for slower", "mornings."],
+        description: "Notes on attention, craft, and everyday rooms."
+      },
+      navLinks: {
+        left: [{ label: "Home", href: "#top", active: true }],
+        right: [{ label: "Books", href: "#books" }]
+      },
+      navCta: { label: "Contact", href: "#contact" },
+      navStatus: { label: "Dispatch", detail: "Open" }
+    };
+
+    function renderElias(data) {
+      const brandEl = document.getElementById("brand-name");
+      brandEl.textContent = data.brand.name;
+      brandEl.href = data.brand.href;
+
+      document.getElementById("name-first").textContent = data.name.first;
+      document.getElementById("name-last").textContent = data.name.last;
+
+      const navEl = document.getElementById("nav-links");
+      const allLinks = [...data.navLinks.left, ...data.navLinks.right];
+      navEl.innerHTML = allLinks
+        .map((item) => {
+          const current = item.active ? ' aria-current="page"' : "";
+          return `<a class="elias-nav-link" href="${item.href}"${current}>${item.label}</a>`;
+        })
+        .join("");
+
+      const statusEl = document.getElementById("nav-status");
+      statusEl.textContent = `${data.navStatus.label} · ${data.navStatus.detail}`;
+
+      const ctaEl = document.getElementById("nav-cta");
+      ctaEl.textContent = data.navCta.label;
+      ctaEl.href = data.navCta.href;
+
+      const headlineEl = document.getElementById("hero-headline");
+      headlineEl.innerHTML = data.intro.headline
+        .map((line) => `<span>${line}</span>`)
+        .join("");
+
+      document.getElementById("hero-description").textContent = data.intro.description;
+
+      const rolesEl = document.getElementById("hero-roles");
+      const roles = data.intro.roles;
+      let roleIndex = 0;
+
+      function cycleRole() {
+        rolesEl.textContent = roles[roleIndex];
+        roleIndex = (roleIndex + 1) % roles.length;
+      }
+
+      cycleRole();
+      if (roles.length > 1) {
+        setInterval(cycleRole, 2600);
+      }
+
+      requestAnimationFrame(() => {
+        document.getElementById("hero-name").classList.add("is-ready");
+      });
+    }
+
+    renderElias(eliasConfig);
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CareFlow - Hospital Patient Management</title>
-  <meta name="description" content="Manage patients, doctors, wards, appointments, and bills in one simple hospital workspace.">
+  <meta name="description" content="Manage patient registration, doctor assignments, wards, and bills in one simple hospital workspace.">
   <link rel="canonical" href="https://example.com/">
   <meta property="og:title" content="CareFlow Hospital Management">
   <meta property="og:description" content="Simple patient, doctor, ward, and billing management.">
@@ -219,9 +219,39 @@
           </div>
         </article>
 
+        <article class="glass-card workspace-form">
+          <div class="card-title">
+            <div><span class="eyebrow">Step 2</span><h2>Add doctor</h2></div>
+          </div>
+          <form id="doctorForm" novalidate>
+            <label class="field">
+              <span>Doctor name</span>
+              <input id="doctorName" type="text" placeholder="Enter full name" required>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Age</span>
+              <input id="doctorAge" type="number" min="0" max="120" placeholder="Enter age" required>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Specialization</span>
+              <input id="doctorSpecialization" type="text" placeholder="e.g. Cardiology" required>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Consultation fee (INR)</span>
+              <input id="doctorFee" type="number" min="0" step="0.01" placeholder="Enter fee" required>
+              <small class="field-error"></small>
+            </label>
+            <button class="button full" type="submit">Add doctor</button>
+          </form>
+          <div class="doctor-list" id="doctorList" aria-live="polite"></div>
+        </article>
+
         <article class="glass-card bill-panel">
           <div class="card-title">
-            <div><span class="eyebrow">Step 2</span><h2>Patient bill</h2></div>
+            <div><span class="eyebrow">Step 3</span><h2>Patient bill</h2></div>
             <span class="bill-status" id="billStatus">Waiting</span>
           </div>
           <div id="billOutput" class="bill-output">

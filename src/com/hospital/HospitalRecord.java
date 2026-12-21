@@ -32,4 +32,11 @@ public class HospitalRecord<T> {
     public int size() {
         return size;
     }
+
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            records[i] = null;
+        }
+        size = 0;
+    }
 }
