@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareFlow - Hospital Patient Management</title>
+  <meta name="description" content="Manage patients, doctors, wards, appointments, and bills in one simple hospital workspace.">
+  <link rel="canonical" href="https://example.com/">
+  <meta property="og:title" content="CareFlow Hospital Management">
+  <meta property="og:description" content="Simple patient, doctor, ward, and billing management.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CareFlow Hospital Management">
+  <meta name="twitter:description" content="Simple patient, doctor, ward, and billing management.">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "CareFlow",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "Web",
+      "description": "A simple hospital patient management application.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-one"></span>
+    <span class="orb orb-two"></span>
+    <span class="orb orb-three"></span>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="glass-nav" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="CareFlow home">
+        <span class="brand-mark">C+</span>
+        <span>CareFlow</span>
+      </a>
+      <button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#app" class="nav-link">Workspace</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#pricing" class="nav-link">Pricing</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+      <a class="button small nav-cta" href="#app">Open app</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="view active" id="home" data-page="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Hospital operations, simplified</span>
+          <h1>Better care starts with clear information.</h1>
+          <p>CareFlow brings patient registration, doctor assignments, ward details, and billing into one calm workspace.</p>
+          <div class="hero-actions">
+            <a class="button" href="#app">Try live workspace</a>
+            <a class="button secondary" href="#features">Explore features</a>
+          </div>
+        </div>
+        <div class="hero-preview" aria-label="Hospital dashboard preview">
+          <div class="preview-glow"></div>
+          <article class="preview-card">
+            <div class="preview-head">
+              <div>
+                <small>Today</small>
+                <strong>Hospital overview</strong>
+              </div>
+              <span class="status-dot">Live</span>
+            </div>
+            <div class="preview-stats">
+              <div><small>Patients</small><strong id="previewPatients">24</strong></div>
+              <div><small>Doctors</small><strong>8</strong></div>
+              <div><small>Beds</small><strong>76%</strong></div>
+            </div>
+            <div class="chart-bars" aria-label="Weekly occupancy chart">
+              <span style="height:42%"></span><span style="height:58%"></span>
+              <span style="height:48%"></span><span style="height:74%"></span>
+              <span style="height:66%"></span><span style="height:82%"></span>
+              <span style="height:72%"></span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <section class="section" aria-labelledby="featureHeading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Everything in one place</span>
+            <h2 id="featureHeading">Built for busy care teams</h2>
+          </div>
+        </div>
+        <div class="bento-grid">
+          <article class="glass-card feature-card wide">
+            <span class="feature-icon">01</span>
+            <h3>Patient records</h3>
+            <p>Register patients and keep names, ages, wards, and stay details organized.</p>
+          </article>
+          <article class="glass-card feature-card">
+            <span class="feature-icon">02</span>
+            <h3>Doctor matching</h3>
+            <p>Assign an available doctor based on specialty.</p>
+          </article>
+          <article class="glass-card feature-card">
+            <span class="feature-icon">03</span>
+            <h3>Ward capacity</h3>
+            <p>Track bed demand across General, Private, ICU, and Emergency wards.</p>
+          </article>
+          <article class="glass-card feature-card wide">
+            <span class="feature-icon">04</span>
+            <h3>Clear billing</h3>
+            <p>Calculate ward charges, consultation fees, tax, and final totals automatically.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="metrics glass-card" aria-label="CareFlow impact">
+        <div><strong>100</strong><span>Patient records</span></div>
+        <div><strong>4</strong><span>Ward types</span></div>
+        <div><strong>5%</strong><span>Standard tax</span></div>
+        <div><strong>24/7</strong><span>Workspace access</span></div>
+      </section>
+
+      <section class="section faq-section" aria-labelledby="faqHeading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Common questions</span>
+            <h2 id="faqHeading">How it works</h2>
+          </div>
+        </div>
+        <div class="faq-list">
+          <article class="faq-item glass-card">
+            <button type="button" aria-expanded="false">
+              <span>Can I add a new patient?</span><span class="faq-plus">+</span>
+            </button>
+            <div class="faq-answer"><p>Yes. Add a name, age, ward, and stay length in the live workspace.</p></div>
+          </article>
+          <article class="faq-item glass-card">
+            <button type="button" aria-expanded="false">
+              <span>How are bills calculated?</span><span class="faq-plus">+</span>
+            </button>
+            <div class="faq-answer"><p>The bill combines daily ward charges and doctor fees, then adds 5% tax.</p></div>
+          </article>
+          <article class="faq-item glass-card">
+            <button type="button" aria-expanded="false">
+              <span>Can a doctor be unavailable?</span><span class="faq-plus">+</span>
+            </button>
+            <div class="faq-answer"><p>When a doctor is assigned, the workspace marks that doctor unavailable until the record is reset.</p></div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="app" data-page="app" hidden>
+      <div class="page-heading">
+        <span class="eyebrow">Live demo</span>
+        <h1>Hospital workspace</h1>
+        <p>Register a patient, assign a doctor, and create a bill.</p>
+      </div>
+      <div class="workspace-layout">
+        <article class="glass-card workspace-form">
+          <div class="card-title">
+            <div><span class="eyebrow">Step 1</span><h2>Register patient</h2></div>
+            <span class="status-dot">Ready</span>
+          </div>
+          <form id="patientForm" novalidate>
+            <label class="field">
+              <span>Patient name</span>
+              <input id="patientName" type="text" placeholder="Enter full name" required>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Age</span>
+              <input id="patientAge" type="number" min="0" max="120" placeholder="Enter age" required>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Ward</span>
+              <select id="patientWard" required>
+                <option value="General">General - INR 1,500/day</option>
+                <option value="Private">Private - INR 5,000/day</option>
+                <option value="ICU">ICU - INR 8,000/day</option>
+                <option value="Emergency">Emergency - INR 3,000/day</option>
+              </select>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Stay days</span>
+              <input id="stayDays" type="number" min="1" max="3650" value="3" required>
+              <small class="field-error"></small>
+            </label>
+            <button class="button full" type="submit">Register patient</button>
+          </form>
+        </article>
+
+        <article class="glass-card workspace-results">
+          <div class="card-title">
+            <div><span class="eyebrow">Patient file</span><h2>Recent activity</h2></div>
+            <button class="icon-button" id="clearRecords" type="button" aria-label="Clear patient records">Reset</button>
+          </div>
+          <div class="progress-track" aria-label="Registration progress">
+            <span id="progressBar"></span>
+          </div>
+          <div class="patient-list" id="patientList">
+            <div class="empty-state">
+              <span class="empty-icon">+</span>
+              <p>No patients added yet</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card bill-panel">
+          <div class="card-title">
+            <div><span class="eyebrow">Step 2</span><h2>Patient bill</h2></div>
+            <span class="bill-status" id="billStatus">Waiting</span>
+          </div>
+          <div id="billOutput" class="bill-output">
+            <p>Register a patient to calculate a bill.</p>
+          </div>
+          <button class="button secondary full" id="calculateBill" type="button" disabled>Calculate bill</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="features" data-page="features" hidden>
+      <div class="page-heading">
+        <span class="eyebrow">Product details</span>
+        <h1>Designed around your workflow</h1>
+        <p>Switch between workflows to see how each CareFlow feature works.</p>
+      </div>
+      <div class="feature-tabs" role="tablist" aria-label="Feature details">
+        <button class="feature-tab active" type="button" role="tab" aria-selected="true" data-feature="patients">Patients</button>
+        <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="doctors">Doctors</button>
+        <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="wards">Wards</button>
+        <button class="feature-tab" type="button" role="tab" aria-selected="false" data-feature="billing">Billing</button>
+      </div>
+      <div class="feature-detail glass-card" id="featureDetail">
+        <div class="detail-copy">
+          <span class="eyebrow">Patient management</span>
+          <h2>Clean records from the start</h2>
+          <p>Add essential patient details once and keep them available for doctor assignment and billing.</p>
+          <label class="toggle-row">
+            <span>Show ID numbers</span>
+            <input type="checkbox" id="detailToggle" checked>
+            <span class="toggle"></span>
+          </label>
+        </div>
+        <div class="detail-visual">
+          <div class="mini-row"><span>Patient ID</span><strong id="detailId">#1001</strong></div>
+          <div class="mini-row"><span>Status</span><strong class="green-text">Registered</strong></div>
+          <div class="mini-row"><span>Updated</span><strong>Just now</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="pricing" data-page="pricing" hidden>
+      <div class="page-heading">
+        <span class="eyebrow">Simple pricing</span>
+        <h1>Choose the right workspace</h1>
+        <p>Start small and upgrade when your care team grows.</p>
+        <div class="billing-toggle" aria-label="Billing period">
+          <button type="button" class="active" data-period="monthly">Monthly</button>
+          <button type="button" data-period="yearly">Yearly <span>Save 20%</span></button>
+        </div>
+      </div>
+      <div class="pricing-grid">
+        <article class="glass-card price-card">
+          <span class="plan-name">Starter</span>
+          <h2><span class="currency">INR</span> <strong class="price" data-monthly="0" data-yearly="0">0</strong><small>/month</small></h2>
+          <p>For small clinics starting digitally.</p>
+          <ul><li>25 patient records</li><li>Basic billing</li><li>4 ward types</li></ul>
+          <a class="button secondary full" href="#contact">Get started</a>
+        </article>
+        <article class="glass-card price-card featured">
+          <span class="popular">Most popular</span>
+          <span class="plan-name">Professional</span>
+          <h2><span class="currency">INR</span> <strong class="price" data-monthly="1499" data-yearly="1199">1,499</strong><small>/month</small></h2>
+          <p>For growing hospitals and care teams.</p>
+          <ul><li>Unlimited records</li><li>Doctor assignment</li><li>Advanced billing reports</li></ul>
+          <a class="button full" href="#contact">Start free trial</a>
+        </article>
+        <article class="glass-card price-card">
+          <span class="plan-name">Enterprise</span>
+          <h2><span class="currency">INR</span> <strong class="price" data-monthly="4999" data-yearly="3999">4,999</strong><small>/month</small></h2>
+          <p>For multi-location hospital networks.</p>
+          <ul><li>Multiple locations</li><li>Team permissions</li><li>Priority support</li></ul>
+          <a class="button secondary full" href="#contact">Contact sales</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="contact" data-page="contact" hidden>
+      <div class="contact-layout">
+        <div class="contact-copy">
+          <span class="eyebrow">Get started</span>
+          <h1>Let us simplify your hospital operations.</h1>
+          <p>Tell us about your team and we will help you choose the right setup.</p>
+        </div>
+        <article class="glass-card contact-card">
+          <form id="contactForm" novalidate>
+            <label class="field">
+              <span>Your name</span>
+              <input id="contactName" type="text" placeholder="Enter your name" required minlength="2">
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Email address</span>
+              <input id="contactEmail" type="email" placeholder="name@hospital.com" required>
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>Organization</span>
+              <input id="organization" type="text" placeholder="Hospital or clinic name" required minlength="2">
+              <small class="field-error"></small>
+            </label>
+            <label class="field">
+              <span>How can we help?</span>
+              <textarea id="message" placeholder="Tell us what you need" rows="4" required minlength="10"></textarea>
+              <small class="field-error"></small>
+            </label>
+            <button class="button full" type="submit">Send request</button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#home"><span class="brand-mark">C+</span><span>CareFlow</span></a>
+    <p>Simple care management for modern hospitals.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-icon">✓</span>
+    <div><strong id="toastTitle">Success</strong><p id="toastMessage">Your request was sent.</p></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

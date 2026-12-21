@@ -1,0 +1,300 @@
+package com.hospital;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public class HospitalWebServer {
+    private static final int PORT = 8080;
+    private static final int MAX_RECORDS = 100;
+    private static final List<Patient> patients = new ArrayList<>();
+    private static final List<Doctor> doctors = new ArrayList<>();
+    private static final Path webFolder = Path.of("").toAbsolutePath();
+
+    public static void main(String[] args) throws IOException {
+        resetDoctors();
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        server.createContext("/", HospitalWebServer::handleRequest);
+        server.setExecutor(null);
+        server.start();
+
+        System.out.println("CareFlow is running at http://localhost:" + PORT);
+    }
+
+    private static void handleRequest(HttpExchange exchange) throws IOException {
+        String method = exchange.getRequestMethod();
+        String path = exchange.getRequestURI().getPath();
+
+        if ("OPTIONS".equals(method)) {
+            addHeaders(exchange);
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+            return;
+        }
+
+        try {
+            if (path.startsWith("/api/")) {
+                handleApi(exchange, method, path);
+            } else {
+                serveFile(exchange, path);
+            }
+        } catch (Exception exception) {
+            sendJson(exchange, 500, "{\"error\":\"" + escapeJson(exception.getMessage()) + "\"}");
+        }
+    }
+
+    private static void handleApi(HttpExchange exchange, String method, String path) throws IOException {
+        if (path.equals("/api/patients") && "GET".equals(method)) {
+            sendJson(exchange, 200, patientsJson());
+            return;
+        }
+
+        if (path.equals("/api/patients") && "POST".equals(method)) {
+            String body = readBody(exchange);
+            String name = getJsonString(body, "name");
+            int age = getJsonInt(body, "age");
+            int days = getJsonInt(body, "days");
+            String wardText = getJsonString(body, "ward").trim().toUpperCase();
+            Ward ward = Ward.GENERAL;
+            if ("PRIVATE".equals(wardText)) ward = Ward.PRIVATE;
+            if ("ICU".equals(wardText)) ward = Ward.ICU;
+            if ("EMERGENCY".equals(wardText)) ward = Ward.EMERGENCY;
+
+            if (name.isBlank() || age < 0 || age > 120 || days < 1 || days > 3650) {
+                sendJson(exchange, 400, "{\"error\":\"Invalid patient details\","
+                        + "\"name\":\"" + escapeJson(name) + "\","
+                        + "\"age\":" + age + ","
+                        + "\"days\":" + days + "}");
+                return;
+            }
+            if (patients.size() >= MAX_RECORDS) {
+                sendJson(exchange, 400, "{\"error\":\"Patient capacity is full\"}");
+                return;
+            }
+
+            Patient patient = new Patient(patients.size() + 1001, name, age, ward, days);
+            patients.add(patient);
+            sendJson(exchange, 201, patientJson(patient));
+            return;
+        }
+
+        if (path.equals("/api/reset") && "POST".equals(method)) {
+            patients.clear();
+            resetDoctors();
+            sendJson(exchange, 200, "{\"ok\":true}");
+            return;
+        }
+
+        if (path.matches("/api/patients/\\d+/assign") && "POST".equals(method)) {
+            int id = getId(path);
+            Patient patient = findPatient(id);
+            if (patient == null) {
+                sendJson(exchange, 404, "{\"error\":\"Patient not found\"}");
+                return;
+            }
+            if (patient.getDoctor() != null) {
+                sendJson(exchange, 200, patientJson(patient));
+                return;
+            }
+
+            Doctor availableDoctor = null;
+            for (Doctor doctor : doctors) {
+                if (doctor.isAvailable()) {
+                    availableDoctor = doctor;
+                    break;
+                }
+            }
+            if (availableDoctor == null) {
+                sendJson(exchange, 400, "{\"error\":\"No doctor is available\"}");
+                return;
+            }
+
+            patient.assignDoctor(availableDoctor);
+            availableDoctor.markUnavailable();
+            sendJson(exchange, 200, patientJson(patient));
+            return;
+        }
+
+        if (path.matches("/api/patients/\\d+/bill") && "GET".equals(method)) {
+            Patient patient = findPatient(getId(path));
+            if (patient == null) {
+                sendJson(exchange, 404, "{\"error\":\"Patient not found\"}");
+                return;
+            }
+            if (patient.getDoctor() == null) {
+                sendJson(exchange, 400, "{\"error\":\"Assign a doctor first\"}");
+                return;
+            }
+            sendJson(exchange, 200, billJson(patient));
+            return;
+        }
+
+        sendJson(exchange, 404, "{\"error\":\"API route not found\"}");
+    }
+
+    private static void serveFile(HttpExchange exchange, String path) throws IOException {
+        if (path.equals("/")) {
+            path = "/index.html";
+        }
+        if (path.contains("..")) {
+            sendText(exchange, 404, "Not found");
+            return;
+        }
+
+        Path file = webFolder.resolve(path.substring(1)).normalize();
+        if (!file.startsWith(webFolder) || !Files.isRegularFile(file)) {
+            sendText(exchange, 404, "Not found");
+            return;
+        }
+
+        String lower = path.toLowerCase();
+        String contentType = "application/octet-stream";
+        if (lower.endsWith(".html")) contentType = "text/html; charset=UTF-8";
+        if (lower.endsWith(".css")) contentType = "text/css; charset=UTF-8";
+        if (lower.endsWith(".js")) contentType = "application/javascript; charset=UTF-8";
+
+        exchange.getResponseHeaders().set("Content-Type", contentType);
+        byte[] bytes = Files.readAllBytes(file);
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream output = exchange.getResponseBody()) {
+            output.write(bytes);
+        }
+    }
+
+    private static void resetDoctors() {
+        doctors.clear();
+        doctors.add(new Doctor(1, "Asha Mehta", 38, "General", 800));
+        doctors.add(new Doctor(2, "Rohan Shah", 45, "Cardiology", 1500));
+        doctors.add(new Doctor(3, "Maya Rao", 41, "Emergency", 1200));
+    }
+
+    private static Patient findPatient(int id) {
+        for (Patient patient : patients) {
+            if (patient.getId() == id) return patient;
+        }
+        return null;
+    }
+
+    private static int getId(String path) {
+        String[] parts = path.split("/");
+        return Integer.parseInt(parts[3]);
+    }
+
+    private static String patientsJson() {
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < patients.size(); i++) {
+            if (i > 0) json.append(",");
+            json.append(patientJson(patients.get(i)));
+        }
+        return json.append("]").toString();
+    }
+
+    private static String patientJson(Patient patient) {
+        String doctorName = patient.getDoctor() == null ? null : patient.getDoctor().getName();
+        double doctorFee = patient.getDoctor() == null ? 0 : patient.getDoctor().getConsultationFee();
+        return "{"
+                + "\"id\":" + patient.getId()
+                + ",\"name\":\"" + escapeJson(patient.getName()) + "\""
+                + ",\"age\":" + patient.getAge()
+                + ",\"ward\":\"" + patient.getWard().name() + "\""
+                + ",\"days\":" + patient.getStayDays()
+                + ",\"doctor\":" + (doctorName == null ? "null"
+                : "{\"name\":\"" + escapeJson(doctorName) + "\",\"fee\":" + formatMoney(doctorFee) + "}")
+                + "}";
+    }
+
+    private static String billJson(Patient patient) {
+        return "{"
+                + "\"wardCharge\":" + formatMoney(patient.getWardChargeTotal())
+                + ",\"doctorFee\":" + formatMoney(patient.getDoctorCharge())
+                + ",\"subtotal\":" + formatMoney(patient.getSubtotal())
+                + ",\"tax\":" + formatMoney(patient.getTax())
+                + ",\"total\":" + formatMoney(patient.calculateBill())
+                + "}";
+    }
+
+    private static String formatMoney(double value) {
+        return String.format(java.util.Locale.US, "%.2f", value);
+    }
+
+    private static String readBody(HttpExchange exchange) throws IOException {
+        try (InputStream input = exchange.getRequestBody()) {
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String getJsonString(String json, String key) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("\"" + java.util.regex.Pattern.quote(key) + "\"\\s*:\\s*\"([^\"]*)\"")
+                .matcher(json);
+        if (matcher.find()) return matcher.group(1).replace("\\\"", "\"");
+
+        java.util.regex.Matcher plainMatcher = java.util.regex.Pattern
+                .compile("\"?" + java.util.regex.Pattern.quote(key) + "\"?\\s*:\\s*\"?([^,\"}]+)")
+                .matcher(json);
+        if (!plainMatcher.find()) return "";
+        return plainMatcher.group(1).trim().replace("\"", "");
+    }
+
+    private static int getJsonInt(String json, String key) {
+        try {
+            java.util.regex.Matcher plainMatcher = java.util.regex.Pattern
+                    .compile("\"?" + java.util.regex.Pattern.quote(key) + "\"?\\s*:\\s*(\\d+)")
+                    .matcher(json);
+            if (plainMatcher.find()) return Integer.parseInt(plainMatcher.group(1));
+
+            String marker = "\"" + key + "\"";
+            int keyIndex = json.indexOf(marker);
+            if (keyIndex < 0) return -1;
+            int colon = json.indexOf(":", keyIndex);
+            int comma = json.indexOf(",", colon);
+            int end = json.indexOf("}", colon);
+            int stop = comma >= 0 && comma < end ? comma : end;
+            return Integer.parseInt(json.substring(colon + 1, stop).trim());
+        } catch (Exception exception) {
+            return -1;
+        }
+    }
+
+    private static String escapeJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
+    }
+
+    private static void addHeaders(HttpExchange exchange) {
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+    }
+
+    private static void sendJson(HttpExchange exchange, int status, String json) throws IOException {
+        addHeaders(exchange);
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream output = exchange.getResponseBody()) {
+            output.write(bytes);
+        }
+    }
+
+    private static void sendText(HttpExchange exchange, int status, String text) throws IOException {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
+        exchange.sendResponseHeaders(status, bytes.length);
+        try (OutputStream output = exchange.getResponseBody()) {
+            output.write(bytes);
+        }
+    }
+}
