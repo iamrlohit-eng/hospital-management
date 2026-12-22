@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate and view an itemized hospital patient bill.">
+  <title>Billing | CareFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api.js" defer></script>
+  <script src="../js/billing.js" defer></script>
+</head>
+<body>
+  <header class="hm-header">
+    <a class="hm-brand" href="../index.html"><span class="hm-brand-mark" aria-hidden="true">C+</span><span>CareFlow</span></a>
+    <nav class="hm-nav" aria-label="Main navigation">
+      <a href="../../index.html">Overview</a>
+      <a href="../index.html">Dashboard</a><a href="patients.html">Patients</a>
+      <a href="doctors.html">Doctors</a><a href="wards.html">Wards</a>
+      <a href="billing.html" aria-current="page">Billing</a><a href="developers.html">Developers</a>
+    </nav>
+  </header>
+  <main class="hm-main">
+    <header class="hm-heading">
+      <span class="eyebrow">Patient invoice</span>
+      <h1>Billing</h1>
+      <p>Choose a patient to calculate the existing bill: ward stay, assigned doctor consultation, and 5% tax.</p>
+    </header>
+    <section class="hm-card hm-no-print" aria-labelledby="billFormTitle">
+      <h2 id="billFormTitle">Select patient</h2>
+      <form class="hm-actions" id="billingForm">
+        <div class="hm-field hm-select-field">
+          <label for="billingPatient">Admitted patient with an assigned doctor</label>
+          <select id="billingPatient" required></select>
+        </div>
+        <button class="hm-button" id="calculateBill" type="submit">Calculate bill</button>
+      </form>
+      <p class="hm-alert" id="billingMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="hm-section hm-card hm-invoice" aria-labelledby="invoiceTitle">
+      <div class="hm-section-heading">
+        <h2 id="invoiceTitle">Invoice</h2>
+        <button class="hm-button hm-button-secondary hm-no-print" id="printInvoice" type="button" disabled>Print invoice</button>
+      </div>
+      <div id="invoiceContent" aria-live="polite">
+        <p class="hm-muted">Select an eligible patient and calculate the bill to view an invoice.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="hm-footer hm-no-print"><a href="developers.html">Meet the developers</a></footer>
+</body>
+</html>

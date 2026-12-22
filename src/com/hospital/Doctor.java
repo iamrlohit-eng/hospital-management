@@ -29,6 +29,10 @@ public class Doctor extends Person {
         available = false;
     }
 
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
     @Override
     public void displayDetails() {
         System.out.println(

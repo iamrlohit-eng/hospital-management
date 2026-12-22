@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="View ward occupancy and manage patient admissions.">
+  <title>Wards | CareFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api.js" defer></script>
+  <script src="../js/wards.js" defer></script>
+</head>
+<body>
+  <header class="hm-header">
+    <a class="hm-brand" href="../index.html"><span class="hm-brand-mark" aria-hidden="true">C+</span><span>CareFlow</span></a>
+    <nav class="hm-nav" aria-label="Main navigation">
+      <a href="../../index.html">Overview</a>
+      <a href="../index.html">Dashboard</a><a href="patients.html">Patients</a>
+      <a href="doctors.html">Doctors</a><a href="wards.html" aria-current="page">Wards</a>
+      <a href="billing.html">Billing</a><a href="developers.html">Developers</a>
+    </nav>
+  </header>
+  <main class="hm-main">
+    <header class="hm-heading">
+      <span class="eyebrow">Admissions and occupancy</span>
+      <h1>Wards</h1>
+      <p>Ward capacities are held in memory by the Java server. Discharging a patient releases their bed and doctor.</p>
+    </header>
+
+    <section aria-labelledby="wardCapacityTitle">
+      <div class="hm-section-heading"><h2 id="wardCapacityTitle">Bed capacity</h2></div>
+      <div class="hm-ward-grid" id="wardGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="hm-section hm-card" aria-labelledby="admitTitle">
+      <h2 id="admitTitle">Admit a registered patient</h2>
+      <form class="hm-form" id="admitForm">
+        <div class="hm-field">
+          <label for="admitPatient">Patient</label>
+          <select id="admitPatient" name="patientId" required></select>
+        </div>
+        <div class="hm-field">
+          <label for="admitWard">Ward</label>
+          <select id="admitWard" name="ward" required></select>
+        </div>
+        <div class="hm-field">
+          <label for="stayDays">Expected stay (days)</label>
+          <input id="stayDays" name="days" type="number" min="1" max="3650" value="3" required>
+        </div>
+        <div class="hm-field-full hm-actions">
+          <button class="hm-button" id="admitButton" type="submit">Admit patient</button>
+        </div>
+      </form>
+      <p class="hm-alert" id="wardMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="hm-section" aria-labelledby="currentAdmissionsTitle">
+      <div class="hm-section-heading"><h2 id="currentAdmissionsTitle">Current admissions</h2></div>
+      <div class="hm-card hm-table-wrap">
+        <table class="hm-table">
+          <thead><tr><th>Patient</th><th>ID</th><th>Ward</th><th>Stay</th><th>Doctor</th><th>Action</th></tr></thead>
+          <tbody id="admittedRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="hm-footer"><a href="developers.html">Meet the developers</a></footer>
+</body>
+</html>

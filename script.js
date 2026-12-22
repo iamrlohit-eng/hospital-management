@@ -449,9 +449,8 @@ contactForm.addEventListener("submit", (event) => {
     return;
   }
 
-  const name = document.querySelector("#contactName").value.trim();
   contactForm.reset();
-  showToast("Request sent", "Thank you, " + name + ". We will contact you soon.");
+  showToast("Form validated", "This demo does not send or store contact requests.");
 });
 
 let toastTimer;

@@ -81,18 +81,32 @@ public class HospitalMain {
 
         int wardChoice = readInt("Enter ward number: ", 1, wards.length);
         int stayDays = readInt("Enter number of stay days: ", 1, 3650);
+        Ward selectedWard = wards[wardChoice - 1];
+        if (countPatientsInWard(selectedWard) >= selectedWard.getBedCapacity()) {
+            throw new HospitalCapacityFullException(selectedWard + " ward is full.");
+        }
         int patientId = patients.size() + 1;
 
         Patient patient = new Patient(
                 patientId,
                 name,
                 age,
-                wards[wardChoice - 1],
+                selectedWard,
                 stayDays
         );
         patients.add(patient);
 
         System.out.println("Patient registered. Patient ID: " + patientId);
+    }
+
+    private static int countPatientsInWard(Ward ward) {
+        int count = 0;
+        for (int i = 0; i < patients.size(); i++) {
+            if (patients.get(i).isAdmitted() && patients.get(i).getWard() == ward) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static void registerDoctor() throws HospitalCapacityFullException {

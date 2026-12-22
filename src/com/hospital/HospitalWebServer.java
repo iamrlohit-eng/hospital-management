@@ -47,13 +47,23 @@ public class HospitalWebServer {
             } else {
                 serveFile(exchange, path);
             }
+        } catch (PatientNotFoundException exception) {
+            sendJson(exchange, 404, "{\"error\":\"" + escapeJson(exception.getMessage()) + "\"}");
+        } catch (DoctorNotAvailableException | HospitalCapacityFullException exception) {
+            sendJson(exchange, 409, "{\"error\":\"" + escapeJson(exception.getMessage()) + "\"}");
         } catch (Exception exception) {
             sendJson(exchange, 500, "{\"error\":\"" + escapeJson(exception.getMessage()) + "\"}");
         }
     }
 
     private static void handleApi(HttpExchange exchange, String method, String path)
-            throws IOException, HospitalCapacityFullException {
+            throws IOException, HospitalCapacityFullException,
+            PatientNotFoundException, DoctorNotAvailableException {
+        if (path.equals("/api/wards") && "GET".equals(method)) {
+            sendJson(exchange, 200, wardsJson());
+            return;
+        }
+
         if (path.equals("/api/patients") && "GET".equals(method)) {
             sendJson(exchange, 200, patientsJson());
             return;
@@ -90,21 +100,38 @@ public class HospitalWebServer {
             return;
         }
 
+        if (path.matches("/api/doctors/\\d+/availability") && "POST".equals(method)) {
+            Doctor doctor = findDoctor(getId(path));
+            if (doctor == null) {
+                sendJson(exchange, 404, "{\"error\":\"Doctor not found\"}");
+                return;
+            }
+
+            Boolean available = getJsonBoolean(readBody(exchange), "available");
+            if (available == null) {
+                sendJson(exchange, 400, "{\"error\":\"Availability must be true or false\"}");
+                return;
+            }
+            if (available && hasActiveAssignment(doctor)) {
+                sendJson(exchange, 409,
+                        "{\"error\":\"A doctor with an admitted patient cannot be marked available\"}");
+                return;
+            }
+
+            doctor.setAvailable(available);
+            sendJson(exchange, 200, doctorJson(doctor));
+            return;
+        }
+
         if (path.equals("/api/patients") && "POST".equals(method)) {
             String body = readBody(exchange);
             String name = getJsonString(body, "name");
             int age = getJsonInt(body, "age");
             int days = getJsonInt(body, "days");
             String wardText = getJsonString(body, "ward").trim().toUpperCase();
-            Ward ward;
-            try {
-                ward = Ward.valueOf(wardText);
-            } catch (IllegalArgumentException exception) {
-                sendJson(exchange, 400, "{\"error\":\"Invalid ward\"}");
-                return;
-            }
 
-            if (name.isBlank() || age < 0 || age > 120 || days < 1 || days > 3650) {
+            if (name.isBlank() || age < 0 || age > 120
+                    || (!wardText.isBlank() && (days < 1 || days > 3650))) {
                 sendJson(exchange, 400, "{\"error\":\"Invalid patient details\","
                         + "\"name\":\"" + escapeJson(name) + "\","
                         + "\"age\":" + age + ","
@@ -116,9 +143,63 @@ public class HospitalWebServer {
                 return;
             }
 
-            Patient patient = new Patient(patients.size() + 1001, name, age, ward, days);
+            Patient patient = new Patient(patients.size() + 1001, name, age);
+            if (!wardText.isBlank()) {
+                Ward ward;
+                try {
+                    ward = Ward.valueOf(wardText);
+                } catch (IllegalArgumentException exception) {
+                    sendJson(exchange, 400, "{\"error\":\"Invalid ward\"}");
+                    return;
+                }
+                ensureWardHasBed(ward);
+                patient.admit(ward, days);
+            }
             patients.add(patient);
             sendJson(exchange, 201, patientJson(patient));
+            return;
+        }
+
+        if (path.matches("/api/patients/\\d+/admit") && "POST".equals(method)) {
+            Patient patient = findPatient(getId(path));
+            if (patient.isAdmitted() || patient.isDischarged()) {
+                sendJson(exchange, 409, "{\"error\":\"Patient cannot be admitted in the current state\"}");
+                return;
+            }
+
+            String body = readBody(exchange);
+            String wardText = getJsonString(body, "ward").trim().toUpperCase();
+            int days = getJsonInt(body, "days");
+            Ward ward;
+            try {
+                ward = Ward.valueOf(wardText);
+            } catch (IllegalArgumentException exception) {
+                sendJson(exchange, 400, "{\"error\":\"Invalid ward\"}");
+                return;
+            }
+            if (days < 1 || days > 3650) {
+                sendJson(exchange, 400, "{\"error\":\"Stay must be from 1 to 3650 days\"}");
+                return;
+            }
+
+            ensureWardHasBed(ward);
+            patient.admit(ward, days);
+            sendJson(exchange, 200, patientJson(patient));
+            return;
+        }
+
+        if (path.matches("/api/patients/\\d+/discharge") && "POST".equals(method)) {
+            Patient patient = findPatient(getId(path));
+            if (!patient.isAdmitted()) {
+                sendJson(exchange, 409, "{\"error\":\"Patient is not currently admitted\"}");
+                return;
+            }
+
+            patient.discharge();
+            if (patient.getDoctor() != null) {
+                patient.getDoctor().setAvailable(true);
+            }
+            sendJson(exchange, 200, patientJson(patient));
             return;
         }
 
@@ -131,10 +212,9 @@ public class HospitalWebServer {
         }
 
         if (path.matches("/api/patients/\\d+/assign") && "POST".equals(method)) {
-            int id = getId(path);
-            Patient patient = findPatient(id);
-            if (patient == null) {
-                sendJson(exchange, 404, "{\"error\":\"Patient not found\"}");
+            Patient patient = findPatient(getId(path));
+            if (!patient.isAdmitted()) {
+                sendJson(exchange, 409, "{\"error\":\"Admit the patient before assigning a doctor\"}");
                 return;
             }
             if (patient.getDoctor() != null) {
@@ -151,8 +231,7 @@ public class HospitalWebServer {
                 }
             }
             if (availableDoctor == null) {
-                sendJson(exchange, 400, "{\"error\":\"No doctor is available\"}");
-                return;
+                throw new DoctorNotAvailableException("No doctor is available.");
             }
 
             patient.assignDoctor(availableDoctor);
@@ -163,8 +242,8 @@ public class HospitalWebServer {
 
         if (path.matches("/api/patients/\\d+/bill") && "GET".equals(method)) {
             Patient patient = findPatient(getId(path));
-            if (patient == null) {
-                sendJson(exchange, 404, "{\"error\":\"Patient not found\"}");
+            if (patient.getWard() == null) {
+                sendJson(exchange, 409, "{\"error\":\"Admit the patient before generating a bill\"}");
                 return;
             }
             if (patient.getDoctor() == null) {
@@ -198,6 +277,9 @@ public class HospitalWebServer {
         if (lower.endsWith(".html")) contentType = "text/html; charset=UTF-8";
         if (lower.endsWith(".css")) contentType = "text/css; charset=UTF-8";
         if (lower.endsWith(".js")) contentType = "application/javascript; charset=UTF-8";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) contentType = "image/jpeg";
+        if (lower.endsWith(".png")) contentType = "image/png";
+        if (lower.endsWith(".svg")) contentType = "image/svg+xml";
 
         exchange.getResponseHeaders().set("Content-Type", contentType);
         byte[] bytes = Files.readAllBytes(file);
@@ -227,12 +309,43 @@ public class HospitalWebServer {
         }
     }
 
-    private static Patient findPatient(int id) {
+    private static Patient findPatient(int id) throws PatientNotFoundException {
         for (int i = 0; i < patients.size(); i++) {
             Patient patient = patients.get(i);
             if (patient.getId() == id) return patient;
         }
+        throw new PatientNotFoundException("Patient " + id + " was not found.");
+    }
+
+    private static Doctor findDoctor(int id) {
+        for (int i = 0; i < doctors.size(); i++) {
+            Doctor doctor = doctors.get(i);
+            if (doctor.getId() == id) return doctor;
+        }
         return null;
+    }
+
+    private static int countPatientsInWard(Ward ward) {
+        int count = 0;
+        for (int i = 0; i < patients.size(); i++) {
+            Patient patient = patients.get(i);
+            if (patient.isAdmitted() && patient.getWard() == ward) count++;
+        }
+        return count;
+    }
+
+    private static void ensureWardHasBed(Ward ward) throws HospitalCapacityFullException {
+        if (countPatientsInWard(ward) >= ward.getBedCapacity()) {
+            throw new HospitalCapacityFullException(ward + " ward is full.");
+        }
+    }
+
+    private static boolean hasActiveAssignment(Doctor doctor) {
+        for (int i = 0; i < patients.size(); i++) {
+            Patient patient = patients.get(i);
+            if (patient.isAdmitted() && patient.getDoctor() == doctor) return true;
+        }
+        return false;
     }
 
     private static int getId(String path) {
@@ -258,6 +371,24 @@ public class HospitalWebServer {
         return json.append("]").toString();
     }
 
+    private static String wardsJson() {
+        StringBuilder json = new StringBuilder("[");
+        Ward[] wards = Ward.values();
+        for (int i = 0; i < wards.length; i++) {
+            Ward ward = wards[i];
+            if (i > 0) json.append(",");
+            int occupied = countPatientsInWard(ward);
+            json.append("{")
+                    .append("\"name\":\"").append(ward.name()).append("\"")
+                    .append(",\"dailyCharge\":").append(formatMoney(ward.getDailyCharge()))
+                    .append(",\"capacity\":").append(ward.getBedCapacity())
+                    .append(",\"occupied\":").append(occupied)
+                    .append(",\"availableBeds\":").append(ward.getBedCapacity() - occupied)
+                    .append("}");
+        }
+        return json.append("]").toString();
+    }
+
     private static String doctorJson(Doctor doctor) {
         return "{"
                 + "\"id\":" + doctor.getId()
@@ -276,8 +407,11 @@ public class HospitalWebServer {
                 + "\"id\":" + patient.getId()
                 + ",\"name\":\"" + escapeJson(patient.getName()) + "\""
                 + ",\"age\":" + patient.getAge()
-                + ",\"ward\":\"" + patient.getWard().name() + "\""
+                + ",\"ward\":" + (patient.getWard() == null
+                        ? "null" : "\"" + patient.getWard().name() + "\"")
                 + ",\"days\":" + patient.getStayDays()
+                + ",\"admitted\":" + patient.isAdmitted()
+                + ",\"discharged\":" + patient.isDischarged()
                 + ",\"doctor\":" + (doctorName == null ? "null"
                 : "{\"name\":\"" + escapeJson(doctorName) + "\",\"fee\":" + formatMoney(doctorFee) + "}")
                 + "}";
@@ -347,6 +481,15 @@ public class HospitalWebServer {
             return Double.NaN;
         }
         return Double.NaN;
+    }
+
+    private static Boolean getJsonBoolean(String json, String key) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("\"" + java.util.regex.Pattern.quote(key) + "\"\\s*:\\s*(true|false)",
+                        java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(json);
+        if (!matcher.find()) return null;
+        return Boolean.valueOf(matcher.group(1));
     }
 
     private static String escapeJson(String value) {

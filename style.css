@@ -328,3 +328,278 @@ footer p { color: var(--muted); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.overview-contact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px;
+}
+
+.overview-contact-card h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.overview-contact-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.contact-demo-note {
+  font-size: 13px;
+}
+
+.overview-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .overview-contact-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.developers-view .dev-team-section {
+  --dev-surface: rgba(255, 255, 255, 0.045);
+  --dev-border: rgba(255, 255, 255, 0.14);
+  --dev-accent: var(--primary);
+  --dev-violet: var(--violet);
+  width: 100%;
+  padding: 22px 0;
+}
+
+.developers-view .dev-team-heading {
+  max-width: 760px;
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.developers-view .dev-team-heading h1 {
+  margin: 14px auto;
+  font-size: clamp(38px, 5vw, 62px);
+}
+
+.developers-view .dev-team-heading p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.developers-view .dev-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.developers-view .dev-team-card {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--dev-border);
+  background: var(--dev-surface);
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.developers-view .dev-team-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(103, 232, 249, 0.55);
+}
+
+.developers-view .dev-team-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(157, 146, 255, 0.2), transparent 60%),
+    #07111f;
+}
+
+.developers-view .dev-team-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform: scale(1.1);
+  filter: brightness(0.86);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.developers-view .dev-team-card:hover .dev-team-photo img {
+  transform: scale(1.035);
+  filter: brightness(1);
+}
+
+.developers-view .dev-team-photo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 24%, rgba(103, 232, 249, 0.16) 49%, rgba(255, 255, 255, 0.08) 52%, transparent 76%);
+  transform: translateX(-120%);
+}
+
+.developers-view .dev-team-photo-index {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: 14px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(7, 17, 31, 0.72);
+  color: var(--text);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 11px;
+  backdrop-filter: blur(8px);
+}
+
+.developers-view .dev-team-content {
+  padding: 22px;
+}
+
+.developers-view .dev-team-meta {
+  margin: 0 0 10px;
+  color: var(--dev-accent);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.developers-view .dev-team-institution {
+  margin: -2px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.developers-view .dev-team-content h2 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 2.5vw, 32px);
+}
+
+.developers-view .dev-team-role {
+  min-height: 2.7em;
+  margin: 0 0 16px;
+  color: var(--dev-violet);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.developers-view .dev-team-bio,
+.developers-view .dev-team-contribution {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.developers-view .dev-team-bio {
+  min-height: 4.95em;
+  margin: 0;
+}
+
+.developers-view .dev-team-contribution {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--dev-border);
+}
+
+.developers-view .dev-team-contribution span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text);
+  font-family: "IBM Plex Mono", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.developers-view .dev-team-section.dev-motion-ready:not(.dev-motion-visible) .dev-team-photo {
+  clip-path: inset(0 50% 0 50%);
+  opacity: 0.35;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-photo {
+  animation: devPhotoCurtainOpen 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-card:nth-child(2) .dev-team-photo {
+  animation-delay: 0.12s;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-card:nth-child(3) .dev-team-photo {
+  animation-delay: 0.24s;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-photo img {
+  transform: scale(1);
+  filter: brightness(0.94);
+  transition-delay: 0.12s;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-card:nth-child(2) .dev-team-photo img {
+  transition-delay: 0.24s;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-card:nth-child(3) .dev-team-photo img {
+  transition-delay: 0.36s;
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-photo::after {
+  animation: devPhotoSheen 1.1s ease-out 0.25s both;
+}
+
+.developers-view .dev-team-section.dev-motion-ready:not(.dev-motion-visible) .dev-team-content {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.developers-view .dev-team-section.dev-motion-ready.dev-motion-visible .dev-team-content {
+  animation: devContentEnter 0.55s ease-out 0.2s both;
+}
+
+@keyframes devPhotoCurtainOpen {
+  from { clip-path: inset(0 50% 0 50%); opacity: 0.35; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+
+@keyframes devPhotoSheen {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+@keyframes devContentEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .developers-view .dev-team-grid {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .developers-view .dev-team-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .developers-view .dev-team-role,
+  .developers-view .dev-team-bio {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .developers-view .dev-team-section.dev-motion-ready:not(.dev-motion-visible) .dev-team-photo,
+  .developers-view .dev-team-section.dev-motion-ready:not(.dev-motion-visible) .dev-team-content {
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+  }
+}

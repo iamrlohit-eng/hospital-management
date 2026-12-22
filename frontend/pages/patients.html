@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Register and search hospital patient records.">
+  <title>Patients | CareFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api.js" defer></script>
+  <script src="../js/patients.js" defer></script>
+</head>
+<body>
+  <header class="hm-header">
+    <a class="hm-brand" href="../index.html"><span class="hm-brand-mark" aria-hidden="true">C+</span><span>CareFlow</span></a>
+    <nav class="hm-nav" aria-label="Main navigation">
+      <a href="../../index.html">Overview</a>
+      <a href="../index.html">Dashboard</a><a href="patients.html" aria-current="page">Patients</a>
+      <a href="doctors.html">Doctors</a><a href="wards.html">Wards</a>
+      <a href="billing.html">Billing</a><a href="developers.html">Developers</a>
+    </nav>
+  </header>
+  <main class="hm-main">
+    <header class="hm-heading">
+      <span class="eyebrow">Patient records</span>
+      <h1>Patients</h1>
+      <p>Register a patient record, then admit them from the Wards page.</p>
+    </header>
+    <section class="hm-card" aria-labelledby="registerPatientTitle">
+      <h2 id="registerPatientTitle">Register patient</h2>
+      <form class="hm-form" id="patientForm">
+        <div class="hm-field">
+          <label for="patientName">Patient name</label>
+          <input id="patientName" name="name" autocomplete="name" minlength="2" maxlength="80" required>
+        </div>
+        <div class="hm-field">
+          <label for="patientAge">Age</label>
+          <input id="patientAge" name="age" type="number" min="0" max="120" required>
+        </div>
+        <div class="hm-field-full hm-actions">
+          <button class="hm-button" type="submit">Register patient</button>
+        </div>
+      </form>
+      <p class="hm-alert" id="patientMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="hm-section" aria-labelledby="patientRecordsTitle">
+      <div class="hm-section-heading">
+        <h2 id="patientRecordsTitle">Patient records</h2>
+        <div class="hm-field">
+          <label for="patientSearch">Search by patient ID</label>
+          <input id="patientSearch" type="search" inputmode="numeric" placeholder="e.g. 1001">
+        </div>
+      </div>
+      <p class="hm-alert" id="searchMessage" role="status" aria-live="polite"></p>
+      <div class="hm-card hm-table-wrap">
+        <table class="hm-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Ward</th><th>Doctor</th><th>Status</th></tr></thead>
+          <tbody id="patientRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="hm-footer"><a href="developers.html">Meet the developers</a></footer>
+</body>
+</html>

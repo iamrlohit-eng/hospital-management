@@ -47,12 +47,13 @@
       </button>
       <div class="nav-links" id="navLinks">
         <a href="#home" class="nav-link active">Home</a>
-        <a href="#app" class="nav-link">Workspace</a>
+        <a href="frontend/index.html" class="nav-link">Workspace</a>
         <a href="#features" class="nav-link">Features</a>
         <a href="#pricing" class="nav-link">Pricing</a>
+        <a href="frontend/pages/developers.html" class="nav-link">Developers</a>
         <a href="#contact" class="nav-link">Contact</a>
       </div>
-      <a class="button small nav-cta" href="#app">Open app</a>
+      <a class="button small nav-cta" href="frontend/index.html">Open app</a>
     </nav>
   </header>
 
@@ -64,7 +65,7 @@
           <h1>Better care starts with clear information.</h1>
           <p>CareFlow brings patient registration, doctor assignments, ward details, and billing into one calm workspace.</p>
           <div class="hero-actions">
-            <a class="button" href="#app">Try live workspace</a>
+            <a class="button" href="frontend/index.html">Try live workspace</a>
             <a class="button secondary" href="#features">Explore features</a>
           </div>
         </div>
@@ -157,6 +158,21 @@
             </button>
             <div class="faq-answer"><p>When a doctor is assigned, the workspace marks that doctor unavailable until the record is reset.</p></div>
           </article>
+        </div>
+      </section>
+
+      <section class="overview-contact section" aria-labelledby="overviewContactTitle">
+        <div class="overview-contact-card glass-card">
+          <div>
+            <span class="eyebrow">Get in touch</span>
+            <h2 id="overviewContactTitle">Questions about CareFlow?</h2>
+            <p>Draft an inquiry using the contact form, or learn more about the people behind the project.</p>
+          </div>
+          <div class="overview-contact-actions">
+            <a class="button" href="#contact">Contact form</a>
+            <a class="button secondary" href="mailto:iamrlohit@gmail.com">Email the team</a>
+            <a class="button secondary" href="frontend/pages/developers.html">Meet the developers</a>
+          </div>
         </div>
       </section>
     </section>
@@ -334,7 +350,8 @@
         <div class="contact-copy">
           <span class="eyebrow">Get started</span>
           <h1>Let us simplify your hospital operations.</h1>
-          <p>Tell us about your team and we will help you choose the right setup.</p>
+          <p>Tell us about your team and what information you need.</p>
+          <p class="contact-demo-note">This prototype checks the form locally; it does not send or save messages.</p>
         </div>
         <article class="glass-card contact-card">
           <form id="contactForm" novalidate>
@@ -358,7 +375,7 @@
               <textarea id="message" placeholder="Tell us what you need" rows="4" required minlength="10"></textarea>
               <small class="field-error"></small>
             </label>
-            <button class="button full" type="submit">Send request</button>
+            <button class="button full" type="submit">Validate request</button>
           </form>
         </article>
       </div>
@@ -368,6 +385,7 @@
   <footer>
     <a class="brand" href="#home"><span class="brand-mark">C+</span><span>CareFlow</span></a>
     <p>Simple care management for modern hospitals.</p>
+    <a href="frontend/pages/developers.html" class="footer-developers">Meet the developers</a>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite">

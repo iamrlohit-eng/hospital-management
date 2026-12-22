@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CareFlow hospital patient management dashboard.">
+  <title>Dashboard | CareFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/api.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-one"></span><span class="orb orb-two"></span><span class="orb orb-three"></span>
+  </div>
+  <header class="hm-header">
+    <a class="hm-brand" href="index.html" aria-label="CareFlow dashboard">
+      <span class="hm-brand-mark" aria-hidden="true">C+</span><span>CareFlow</span>
+    </a>
+    <nav class="hm-nav" aria-label="Main navigation">
+      <a href="../index.html">Overview</a>
+      <a href="index.html" aria-current="page">Dashboard</a>
+      <a href="pages/patients.html">Patients</a>
+      <a href="pages/doctors.html">Doctors</a>
+      <a href="pages/wards.html">Wards</a>
+      <a href="pages/billing.html">Billing</a>
+      <a href="pages/developers.html">Developers</a>
+    </nav>
+  </header>
+
+  <main class="hm-main">
+    <section aria-labelledby="dashboardTitle">
+      <header class="hm-heading">
+        <span class="eyebrow">Hospital overview</span>
+        <h1 id="dashboardTitle">Dashboard</h1>
+        <p>A live snapshot of patient records, ward beds, and doctor availability.</p>
+      </header>
+
+      <div class="hm-stat-grid" aria-live="polite">
+        <article class="hm-card">
+          <span class="hm-stat-label">Total patient records</span>
+          <strong class="hm-stat-value" id="totalPatients">—</strong>
+        </article>
+        <article class="hm-card">
+          <span class="hm-stat-label">Available beds</span>
+          <strong class="hm-stat-value" id="availableBeds">—</strong>
+        </article>
+        <article class="hm-card">
+          <span class="hm-stat-label">Available doctors</span>
+          <strong class="hm-stat-value" id="activeDoctors">—</strong>
+        </article>
+      </div>
+      <p class="hm-alert" id="dashboardMessage" role="status" aria-live="polite"></p>
+
+      <section class="hm-section" aria-labelledby="wardSummaryTitle">
+        <div class="hm-section-heading">
+          <h2 id="wardSummaryTitle">Ward capacity</h2>
+          <a class="hm-button hm-button-secondary" href="pages/wards.html">Manage wards</a>
+        </div>
+        <div class="hm-ward-grid" id="dashboardWards"></div>
+      </section>
+
+      <section class="hm-section" aria-labelledby="recentPatientsTitle">
+        <div class="hm-section-heading">
+          <h2 id="recentPatientsTitle">Recent patients</h2>
+          <a class="hm-button hm-button-secondary" href="pages/patients.html">View patients</a>
+        </div>
+        <div class="hm-card hm-table-wrap">
+          <table class="hm-table">
+            <thead><tr><th>Patient</th><th>ID</th><th>Ward</th><th>Status</th></tr></thead>
+            <tbody id="dashboardPatients"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="hm-footer">
+    CareFlow Hospital Management · <a href="pages/developers.html">Meet the developers</a>
+  </footer>
+</body>
+</html>
