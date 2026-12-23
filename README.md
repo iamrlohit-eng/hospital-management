@@ -29,6 +29,8 @@ Open [http://localhost:8080](http://localhost:8080) in your browser. The server 
 
 The web server keeps patient and doctor records in memory. Restarting it resets the records; the server starts with sample doctors.
 
+When the frontend is hosted on GitHub Pages, it uses browser local storage because GitHub Pages cannot run the Java API. Demo records persist in that browser only and are not shared with other users or devices.
+
 ## Run the command-line application
 
 Compile the sources as above, then run:
