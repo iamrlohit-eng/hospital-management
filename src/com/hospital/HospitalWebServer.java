@@ -279,6 +279,8 @@ public class HospitalWebServer {
         if (lower.endsWith(".js")) contentType = "application/javascript; charset=UTF-8";
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) contentType = "image/jpeg";
         if (lower.endsWith(".png")) contentType = "image/png";
+        if (lower.endsWith(".webp")) contentType = "image/webp";
+        if (lower.endsWith(".mp4")) contentType = "video/mp4";
         if (lower.endsWith(".svg")) contentType = "image/svg+xml";
 
         exchange.getResponseHeaders().set("Content-Type", contentType);

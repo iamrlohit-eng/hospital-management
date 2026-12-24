@@ -43,7 +43,9 @@ java -cp out com.hospital.HospitalMain
 
 ```text
 .
-├── assets/                 # Developer profile images
+├── assets/
+│   ├── developers/         # Developer profile images
+│   └── media/              # CareFlow photos, icons, and on-demand videos
 ├── frontend/
 │   ├── css/                # Dashboard styles
 │   ├── js/                 # Dashboard logic and API client

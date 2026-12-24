@@ -10,11 +10,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <script src="../js/developers.js" defer></script>
+  <script src="../js/site.js" defer></script>
 </head>
 <body>
+  <div class="cf-startup" id="appStartup" role="status" aria-live="polite">
+    <div class="cf-startup-card">
+      <span class="cf-startup-mark" aria-hidden="true">C+</span>
+      <strong class="cf-startup-name">CareFlow</strong>
+      <span class="cf-startup-spinner" aria-hidden="true"></span>
+      <span class="cf-startup-message">Preparing your workspace</span>
+    </div>
+  </div>
+
   <header class="hm-header">
     <a class="hm-brand" href="../../index.html"><span class="hm-brand-mark" aria-hidden="true">C+</span><span>CareFlow</span></a>
-    <nav class="hm-nav" aria-label="Main navigation">
+    <button class="hm-menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="hmNav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="hm-nav" id="hmNav" aria-label="Main navigation">
       <a href="../../index.html">Overview</a>
       <a href="../index.html">Dashboard</a>
       <a href="patients.html">Patients</a>

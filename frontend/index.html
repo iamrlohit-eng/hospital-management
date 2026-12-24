@@ -11,8 +11,18 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/api.js" defer></script>
   <script src="js/dashboard.js" defer></script>
+  <script src="js/site.js" defer></script>
 </head>
 <body>
+  <div class="cf-startup" id="appStartup" role="status" aria-live="polite">
+    <div class="cf-startup-card">
+      <span class="cf-startup-mark" aria-hidden="true">C+</span>
+      <strong class="cf-startup-name">CareFlow</strong>
+      <span class="cf-startup-spinner" aria-hidden="true"></span>
+      <span class="cf-startup-message">Preparing your workspace</span>
+    </div>
+  </div>
+
   <div class="ambient" aria-hidden="true">
     <span class="orb orb-one"></span><span class="orb orb-two"></span><span class="orb orb-three"></span>
   </div>
@@ -20,7 +30,10 @@
     <a class="hm-brand" href="index.html" aria-label="CareFlow dashboard">
       <span class="hm-brand-mark" aria-hidden="true">C+</span><span>CareFlow</span>
     </a>
-    <nav class="hm-nav" aria-label="Main navigation">
+    <button class="hm-menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="hmNav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="hm-nav" id="hmNav" aria-label="Main navigation">
       <a href="../index.html">Overview</a>
       <a href="index.html" aria-current="page">Dashboard</a>
       <a href="pages/patients.html">Patients</a>

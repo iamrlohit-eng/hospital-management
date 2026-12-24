@@ -13,6 +13,7 @@
   <meta name="twitter:title" content="Appu Hospital Management">
   <meta name="twitter:description" content="Simple patient, doctor, ward, and billing management.">
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -30,6 +31,15 @@
   </script>
 </head>
 <body>
+  <div class="cf-startup" id="appStartup" role="status" aria-live="polite">
+    <div class="cf-startup-card">
+      <span class="cf-startup-mark" aria-hidden="true">C+</span>
+      <strong class="cf-startup-name">CareFlow</strong>
+      <span class="cf-startup-spinner" aria-hidden="true"></span>
+      <span class="cf-startup-message">Preparing your workspace</span>
+    </div>
+  </div>
+
   <div class="ambient" aria-hidden="true">
     <span class="orb orb-one"></span>
     <span class="orb orb-two"></span>
@@ -60,11 +70,23 @@
   <main>
     <section class="view active" id="home" data-page="home">
       <div class="hero">
+        <video
+          class="hero-background-video"
+          muted
+          loop
+          playsinline
+          preload="none"
+          poster="assets/media/busy-hospital-entrance-with-patients-and-healthcare-workers-walking-by.jpg"
+          aria-hidden="true"
+          tabindex="-1">
+          <source src="assets/media/modern-hospital-exterior-building.mp4" type="video/mp4">
+        </video>
         <div class="hero-copy">
           <span class="eyebrow">Hospital operations, simplified</span>
           <h1>Better care starts with clear information.</h1>
           <p>CareFlow brings patient registration, doctor assignments, ward details, and billing into one calm workspace.</p>
           <div class="hero-actions">
+            <a class="button" href="frontend/index.html">Open workspace</a>
             <a class="button" href="frontend/index.html">Try live workspace</a>
             <a class="button secondary" href="#features">Explore features</a>
           </div>
@@ -93,6 +115,38 @@
           </article>
         </div>
       </div>
+
+      <section class="quick-actions section" aria-labelledby="quickActionsTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Go straight to a task</span>
+            <h2 id="quickActionsTitle">Quick actions</h2>
+          </div>
+          <a class="button secondary" href="frontend/index.html">Open workspace</a>
+        </div>
+        <div class="quick-action-grid">
+          <a class="quick-action glass-card" href="frontend/pages/patients.html">
+            <span class="quick-action-icon" aria-hidden="true">P</span>
+            <span><strong>Patients</strong><small>Register and find patient records</small></span>
+            <span class="quick-action-arrow" aria-hidden="true">&gt;</span>
+          </a>
+          <a class="quick-action glass-card" href="frontend/pages/doctors.html">
+            <span class="quick-action-icon" aria-hidden="true">D</span>
+            <span><strong>Doctors</strong><small>Manage your care team</small></span>
+            <span class="quick-action-arrow" aria-hidden="true">&gt;</span>
+          </a>
+          <a class="quick-action glass-card" href="frontend/pages/wards.html">
+            <span class="quick-action-icon" aria-hidden="true">W</span>
+            <span><strong>Wards</strong><small>Review beds and admissions</small></span>
+            <span class="quick-action-arrow" aria-hidden="true">&gt;</span>
+          </a>
+          <a class="quick-action glass-card" href="frontend/pages/billing.html">
+            <span class="quick-action-icon" aria-hidden="true">B</span>
+            <span><strong>Billing</strong><small>Calculate and view invoices</small></span>
+            <span class="quick-action-arrow" aria-hidden="true">&gt;</span>
+          </a>
+        </div>
+      </section>
 
       <section class="section" aria-labelledby="featureHeading">
         <div class="section-heading">
@@ -130,6 +184,79 @@
         <div><strong>4</strong><span>Ward types</span></div>
         <div><strong>5%</strong><span>Standard tax</span></div>
         <div><strong>24/7</strong><span>Workspace access</span></div>
+      </section>
+
+      <section class="section media-section" aria-labelledby="careMediaTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">A look around care</span>
+            <h2 id="careMediaTitle">Spaces and moments that matter</h2>
+          </div>
+        </div>
+        <div class="media-grid">
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/woman-recovery-in-hospital-after-surgery.jpg" data-media-alt="Patient resting in a hospital bed after surgery" aria-label="View patient recovery image">
+              <img src="assets/media/woman-recovery-in-hospital-after-surgery.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Patient recovery</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/hospital-corridor.jpg" data-media-alt="Bright hospital corridor" aria-label="View hospital corridor image">
+              <img src="assets/media/hospital-corridor.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Hospital corridor</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/busy-hospital-entrance-with-patients-and-healthcare-workers-walking-by.jpg" data-media-alt="Patients and healthcare workers moving through a hospital entrance" aria-label="View hospital entrance image">
+              <img src="assets/media/busy-hospital-entrance-with-patients-and-healthcare-workers-walking-by.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Care teams in motion</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/quarantined-hospital-corridor-for-covid-19.jpg" data-media-alt="A clean hospital corridor prepared for patient care" aria-label="View prepared hospital corridor image">
+              <img src="assets/media/quarantined-hospital-corridor-for-covid-19.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Prepared care spaces</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/patients-and-healthcare-workers-walking-at-the-hospital-entrance.jpg" data-media-alt="Healthcare workers walking through a hospital entrance" aria-label="View healthcare workers image">
+              <img src="assets/media/patients-and-healthcare-workers-walking-at-the-hospital-entrance.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Everyday hospital activity</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/busy-hospital-entrance-of-patients-and-staff-walking-by.jpg" data-media-alt="Hospital staff and visitors in a bright entrance hall" aria-label="View hospital staff image">
+              <img src="assets/media/busy-hospital-entrance-of-patients-and-staff-walking-by.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>People at the heart of care</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/hospital-healthcare-and-medical-with-an-empty-corridor-for-wellness-care-or-trea.jpg" data-media-alt="Quiet hospital hallway with a patient bed" aria-label="View quiet hospital hallway image">
+              <img src="assets/media/hospital-healthcare-and-medical-with-an-empty-corridor-for-wellness-care-or-trea.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Ready for the next patient</figcaption>
+          </figure>
+          <figure class="media-card glass-card">
+            <button class="media-image-button" type="button" data-media-src="assets/media/timelapse-footage-of-a-busy-hospital-hallway-with-medical-healthcare-professiona.jpg" data-media-alt="Healthcare professionals moving through a hospital hallway" aria-label="View hospital hallway activity image">
+              <img src="assets/media/timelapse-footage-of-a-busy-hospital-hallway-with-medical-healthcare-professiona.jpg" alt="" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Coordinated hallway care</figcaption>
+          </figure>
+          <figure class="media-card media-video-card glass-card">
+            <video controls preload="none" playsinline poster="assets/media/busy-hospital-entrance-with-patients-and-healthcare-workers-walking-by.jpg" aria-label="Video of a modern hospital exterior">
+              <source src="assets/media/modern-hospital-exterior-building.mp4" type="video/mp4">
+              Your browser does not support embedded video.
+            </video>
+            <figcaption>Modern hospital exterior</figcaption>
+          </figure>
+          <figure class="media-card media-video-card glass-card">
+            <video controls preload="none" playsinline poster="assets/media/timelapse-footage-of-a-busy-hospital-hallway-with-medical-healthcare-professiona.jpg" aria-label="Time-lapse video of a busy hospital hallway">
+              <source src="assets/media/timelapse-footage-of-a-busy-hospital-hallway-with-medical-healthcare-professiona.mp4" type="video/mp4">
+              Your browser does not support embedded video.
+            </video>
+            <figcaption>Hospital hallway time-lapse</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="section faq-section" aria-labelledby="faqHeading">
@@ -388,11 +515,18 @@
     <a href="frontend/pages/developers.html" class="footer-developers">Meet the developers</a>
   </footer>
 
+  <dialog class="media-dialog" id="mediaDialog" aria-labelledby="mediaDialogCaption">
+    <button class="media-dialog-close" id="mediaDialogClose" type="button" aria-label="Close image preview">
+      <img src="assets/media/close_white-2b9c8b1e35b65016.svg" alt="">
+    </button>
+    <img class="media-dialog-image" id="mediaDialogImage" alt="">
+    <p class="media-dialog-caption" id="mediaDialogCaption"></p>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite">
-    <span class="toast-icon">✓</span>
+    <span class="toast-icon"><img id="toastIcon" src="assets/media/icon.svg" alt=""></span>
     <div><strong id="toastTitle">Success</strong><p id="toastMessage">Your request was sent.</p></div>
   </div>
 
-  <script src="script.js"></script>
 </body>
 </html>

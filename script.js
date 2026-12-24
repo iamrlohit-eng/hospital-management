@@ -3,6 +3,21 @@ const views = document.querySelectorAll(".view");
 const navLinks = document.querySelectorAll(".nav-link");
 const menuButton = document.querySelector(".menu-button");
 const navLinksBox = document.querySelector(".nav-links");
+const appStartup = document.querySelector("#appStartup");
+const heroBackgroundVideo = document.querySelector(".hero-background-video");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if (appStartup) appStartup.classList.add("is-ready");
+
+function updatePreviewPlayback() {
+  if (!heroBackgroundVideo) return;
+  if (reducedMotion.matches || document.querySelector("#home").hidden) {
+    heroBackgroundVideo.pause();
+    return;
+  }
+
+  heroBackgroundVideo.play().catch(() => {});
+}
 
 function showPage() {
   const page = window.location.hash.slice(1) || "home";
@@ -26,15 +41,19 @@ function showPage() {
 
   navLinksBox.classList.remove("open");
   menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "Open menu");
+  updatePreviewPlayback();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 window.addEventListener("hashchange", showPage);
 showPage();
+reducedMotion.addEventListener("change", updatePreviewPlayback);
 
 menuButton.addEventListener("click", () => {
   const open = navLinksBox.classList.toggle("open");
   menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 });
 
 document.querySelectorAll(".faq-item button").forEach((button) => {
@@ -44,6 +63,30 @@ document.querySelectorAll(".faq-item button").forEach((button) => {
     button.setAttribute("aria-expanded", String(open));
   });
 });
+
+const mediaDialog = document.querySelector("#mediaDialog");
+const mediaDialogImage = document.querySelector("#mediaDialogImage");
+const mediaDialogCaption = document.querySelector("#mediaDialogCaption");
+const mediaDialogClose = document.querySelector("#mediaDialogClose");
+
+if (mediaDialog && mediaDialogImage && mediaDialogCaption && mediaDialogClose) {
+  document.querySelectorAll(".media-image-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const image = button.querySelector("img");
+      const caption = button.closest(".media-card").querySelector("figcaption");
+      mediaDialogImage.src = button.dataset.mediaSrc;
+      mediaDialogImage.alt = button.dataset.mediaAlt;
+      mediaDialogCaption.textContent = caption.textContent;
+      mediaDialog.showModal();
+    });
+  });
+
+  mediaDialogClose.addEventListener("click", () => mediaDialog.close());
+  mediaDialog.addEventListener("click", (event) => {
+    if (event.target === mediaDialog) mediaDialog.close();
+  });
+  mediaDialog.addEventListener("close", () => mediaDialogImage.removeAttribute("src"));
+}
 
 // Patient workspace
 let patients = [];
@@ -456,6 +499,19 @@ contactForm.addEventListener("submit", (event) => {
 let toastTimer;
 function showToast(title, message) {
   const toast = document.querySelector("#toast");
+  const icon = document.querySelector("#toastIcon");
+  const lowerTitle = title.toLowerCase();
+  const kind = lowerTitle.includes("failed") || lowerTitle.includes("error")
+    ? "error"
+    : lowerTitle.includes("check") || lowerTitle.includes("offline") || lowerTitle.includes("unavailable")
+      ? "warning"
+      : "success";
+  toast.dataset.kind = kind;
+  icon.src = kind === "error"
+    ? "assets/media/icon-2.svg"
+    : kind === "warning"
+      ? "assets/media/exclamation-mark-bba2dbca836cf311.svg"
+      : "assets/media/icon.svg";
   document.querySelector("#toastTitle").textContent = title;
   document.querySelector("#toastMessage").textContent = message;
   toast.classList.add("show");
