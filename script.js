@@ -39,11 +39,15 @@ function showPage() {
     link.classList.toggle("active", link.hash === "#" + page);
   });
 
-  navLinksBox.classList.remove("open");
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.setAttribute("aria-label", "Open menu");
+  setMenuOpen(false);
   updatePreviewPlayback();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setMenuOpen(open) {
+  navLinksBox.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }
 
 window.addEventListener("hashchange", showPage);
@@ -51,9 +55,21 @@ showPage();
 reducedMotion.addEventListener("change", updatePreviewPlayback);
 
 menuButton.addEventListener("click", () => {
-  const open = navLinksBox.classList.toggle("open");
-  menuButton.setAttribute("aria-expanded", String(open));
-  menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+});
+
+navLinksBox.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenuOpen(false);
+});
+
+document.addEventListener("click", (event) => {
+  if (!navLinksBox.contains(event.target) && !menuButton.contains(event.target)) {
+    setMenuOpen(false);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setMenuOpen(false);
 });
 
 document.querySelectorAll(".faq-item button").forEach((button) => {

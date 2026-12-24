@@ -27,6 +27,8 @@ java -cp out com.hospital.HospitalWebServer
 
 Open [http://localhost:8080](http://localhost:8080) in your browser. The server hosts both the landing page and the management workspace.
 
+If you preview the frontend with a local development server on another port, keep the Java server running; the dashboard will send its API requests to `http://127.0.0.1:8080`.
+
 The web server keeps patient and doctor records in memory. Restarting it resets the records; the server starts with sample doctors.
 
 When the frontend is hosted on GitHub Pages, it uses browser local storage because GitHub Pages cannot run the Java API. Demo records persist in that browser only and are not shared with other users or devices.

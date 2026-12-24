@@ -288,7 +288,6 @@ footer p { color: var(--muted); font-size: 13px; }
   .menu-button { width: 42px; height: 42px; margin-left: auto; display: grid; align-content: center; justify-content: center; gap: 5px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255, 255, 255, 0.035); cursor: pointer; }
   .menu-button:hover { background: rgba(103, 232, 249, 0.12); border-color: rgba(103, 232, 249, 0.4); }
   .menu-button span { width: 18px; height: 2px; background: var(--text); border-radius: 2px; }
-  .nav-cta { display: none; }
   .hero { grid-template-columns: 1fr; padding-top: 30px; }
   .hero-preview { max-width: 600px; width: 100%; margin: auto; }
   .bento-grid { grid-template-columns: 1fr 1fr; }
@@ -891,6 +890,8 @@ h1 { color: var(--text); }
 .nav-link.active { background: rgba(255, 255, 255, 0.14); }
 
 .nav-cta {
+  flex: 0 0 auto;
+  margin-left: 8px;
   border-color: #FFFFFF;
   color: var(--primary-strong);
   background: #FFFFFF;
@@ -1273,10 +1274,16 @@ body > footer p { color: var(--muted); }
     background: rgba(8, 43, 48, 0.98);
     box-shadow: 0 16px 36px rgba(5, 34, 38, 0.3);
     visibility: hidden;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
   }
 
   .nav-links.open {
     visibility: visible;
+  }
+
+  .nav-links .nav-cta {
+    width: 100%;
+    margin: 4px 0 0;
   }
 
   .quick-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

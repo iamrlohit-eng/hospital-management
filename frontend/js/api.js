@@ -17,6 +17,16 @@
       || window.location.hostname.endsWith(".github.io");
   }
 
+  function isLocalDevelopment() {
+    const hostname = window.location.hostname;
+    return (hostname === "localhost" || hostname === "127.0.0.1")
+      && window.location.port !== "8080";
+  }
+
+  function requestUrl(path) {
+    return isLocalDevelopment() ? `http://127.0.0.1:8080${path}` : path;
+  }
+
   function saveState(state) {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(state));
@@ -227,13 +237,25 @@
       return localRequest(path, options || {});
     }
 
-    const response = await fetch(path, options);
+    const url = requestUrl(path);
+    let response;
+    try {
+      response = await fetch(url, options);
+    } catch (error) {
+      if (isLocalDevelopment()) {
+        throw new Error(
+          "Could not connect to the CareFlow Java server at http://127.0.0.1:8080. Start it with `java -cp out com.hospital.HospitalWebServer`."
+        );
+      }
+      throw error;
+    }
+
     let result;
     try {
       result = await response.json();
     } catch (error) {
       throw new Error(
-        `The API returned a non-JSON response (HTTP ${response.status}). Check that the backend is running and the API URL is correct.`
+        `The API at ${response.url} returned a non-JSON response (HTTP ${response.status}). Check that the Java backend is running and the API URL is correct.`
       );
     }
     if (!response.ok) {
